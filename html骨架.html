@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B站首页还原 - 2026</title>
+    <style>
+        /* 全局重置与基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* 顶部导航栏 */
+        .header-top {
+            height: 50px;
+            background-color: #fff;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            justify-content: space-between;
+        }
+
+        .logo {
+            width: 80px;
+            height: 30px;
+            background: url(https://static.hdslb.com/mobile/img/bilibili.png) no-repeat center/contain;
+            display: block;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 18px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .nav-menu li:hover {
+            color: #fb7299;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            margin: 0 30px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 36px;
+            padding: 0 40px 0 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 18px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: url(https://static.hdslb.com/images/search.png) no-repeat center/contain;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .login-btn {
+            padding: 6px 16px;
+            background-color: #fb7299;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .icon:hover {
+            opacity: 1;
+        }
+
+        /* 主视觉横幅 */
+        .banner {
+            height: 120px;
+            background: url("https://i0.hdslb.com/bfs/archive/8a9c0a00667f000000000000.jpg") no-repeat center/cover;
+            position: relative;
+        }
+
+        /* 分类导航栏 */
+        .category-nav {
+            background-color: #fff;
+            padding: 10px 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .category-list li {
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+
+        .category-list li.active {
+            color: #fb7299;
+            font-weight: 500;
+        }
+
+        .category-list li:hover {
+            color: #fb7299;
+        }
+
+        /* 主内容区 */
+        .main-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* 视频推荐网格 */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background-color: #fff;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .video-cover {
+            width: 100%;
+            height: 160px;
+            background-color: #f5f5f5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-duration {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            padding: 2px 6px;
+            background-color: rgba(0,0,0,0.6);
+            color: #fff;
+            font-size: 12px;
+            border-radius: 2px;
+        }
+
+        .video-info {
+            padding: 10px;
+        }
+
+        .video-title {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .search-box {
+                max-width: 200px;
+                margin: 0 10px;
+            }
+
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header-top">
+        <div class="nav-left">
+            <a href="#" class="logo"></a>
+            <ul class="nav-menu">
+                <li><a href="#">首页</a></li>
+                <li><a href="#">番剧</a></li>
+                <li><a href="#">直播</a></li>
+                <li><a href="#">游戏中心</a></li>
+                <li><a href="#">会员购</a></li>
+                <li><a href="#">漫画</a></li>
+                <li><a href="#">赛事</a></li>
+            </ul>
+        </div>
+        <div class="search-box">
+            <input type="text" class="search-input" placeholder="-LKS-">
+            <button class="search-btn"></button>
+        </div>
+        <div class="nav-right">
+            <button class="login-btn">登录</button>
+            <img src="https://static.hdslb.com/images/nav_user.png" class="icon" alt="用户">
+            <img src="https://static.hdslb.com/images/msg.png" class="icon" alt="消息">
+            <img src="https://static.hdslb.com/images/star.png" class="icon" alt="收藏">
+            <img src="https://static.hdslb.com/images/history.png" class="icon" alt="历史">
+            <button class="login-btn" style="background-color: #ff91a4;">投稿</button>
+        </div>
+    </header>
+
+    <!-- 主视觉横幅 -->
+    <div class="banner"></div>
+
+    <!-- 分类导航 -->
+    <nav class="category-nav">
+        <ul class="category-list">
+            <li class="active">动态</li>
+            <li>热门</li>
+            <li>番剧</li>
+            <li>国创</li>
+            <li>综艺</li>
+            <li>动画</li>
+            <li>鬼畜</li>
+            <li>舞蹈</li>
+            <li>娱乐</li>
+            <li>科技数码</li>
+            <li>美食</li>
+            <li>汽车</li>
+            <li>体育运动</li>
+            <li>电影</li>
+            <li>电视剧</li>
+            <li>纪录片</li>
+            <li>游戏</li>
+            <li>音乐</li>
+            <li>影视</li>
+            <li>知识</li>
+            <li>资讯</li>
+            <li>小剧场</li>
+            <li>时尚美妆</li>
+            <li>更多</li>
+        </ul>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="main-container">
+        <div class="video-grid">
+            <!-- 视频卡片1 -->
+            <div class="video-card">
+                <div class="video-cover">
+                    <img src="https://i0.hdslb.com/bfs/archive/8a9c0a00667f000000000000.jpg" alt="视频封面">
+                    <span class="video-duration">03:58</span>
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">【官方投稿】求&影 ft.重音テト</h3>
+                    <div class="video-meta">
+                        <span>花生_p.official</span>
+                        <span>107.2万播放 · 2.6万弹幕</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频卡片2 -->
+            <div class="video-card">
+                <div class="video-cover">
+                    <img src="https://i0.hdslb.com/bfs/archive/8a9c0a00667f000000000000.jpg" alt="视频封面">
+                    <span class="video-duration">03:55</span>
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">unravel (粤语完整版)</h3>
+                    <div class="video-meta">
+                        <span>词组要翻工</span>
+                        <span>48.5万播放 · 693弹幕</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频卡片3 -->
+            <div class="video-card">
+                <div class="video-cover">
+                    <img src="https://i0.hdslb.com/bfs/archive/8a9c0a00667f000000000000.jpg" alt="视频封面">
+                    <span class="video-duration">54:08</span>
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">流浪地球3：三体集结，双线开战，这下全懂了！【流浪地球3书影完整版...</h3>
+                    <div class="video-meta">
+                        <span>书影畅谈</span>
+                        <span>87.9万播放 · 3156弹幕</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频卡片4 -->
+            <div class="video-card">
+                <div class="video-cover">
+                    <img src="https://i0.hdslb.com/bfs/archive/8a9c0a00667f000000000000.jpg" alt="视频封面">
+                    <span class="video-duration">00:15</span>
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">终于出现了，利库姆的第十八号夺命姿势！</h3>
+                    <div class="video-meta">
+                        <span>牛战士历险记本人</span>
+                        <span>66.4万播放 · 542弹幕</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频卡片5 -->
+            <div class="video-card">
+                <div class="video-cover">
+                    <img src="https://i0.hdslb.com/bfs/archive/8a9c0a00667f000000000000.jpg" alt="视频封面">
+                    <span class="video-duration">10:18</span>
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">全新【监管者】“牙医”故事视频首发：——“让腐烂，成为新的感官……”</h3>
+                    <div class="video-meta">
+                        <span>网易第五人格手游</span>
+                        <span>194.6万播放 · 6036弹幕</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频卡片6 -->
+            <div class="video-card">
+                <div class="video-cover">
+                    <img src="https://i0.hdslb.com/bfs/archive/8a9c0a00667f000000000000.jpg" alt="视频封面">
+                    <span class="video-duration">21:42</span>
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">【21分钟】《圣少女二代》第一集：怪盗星羽，登场！</h3>
+                    <div class="video-meta">
+                        <span>星无·</span>
+                        <span>8.5万播放 · 324弹幕</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 基础交互：分类切换、卡片悬停效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 分类导航切换
+            const categoryItems = document.querySelectorAll('.category-list li');
+            categoryItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    categoryItems.forEach(li => li.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // 视频卡片悬停动画（CSS已实现，此处可扩展点击事件）
+            const videoCards = document.querySelectorAll('.video-card');
+            videoCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    alert('跳转至视频详情页：' + this.querySelector('.video-title').textContent);
+                });
+            });
+
+            // 搜索框交互
+            const searchInput = document.querySelector('.search-input');
+            const searchBtn = document.querySelector('.search-btn');
+            searchBtn.addEventListener('click', function() {
+                if (searchInput.value.trim()) {
+                    alert('搜索关键词：' + searchInput.value);
+                }
+            });
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && searchInput.value.trim()) {
+                    alert('搜索关键词：' + searchInput.value);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
